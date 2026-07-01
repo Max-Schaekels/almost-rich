@@ -1,0 +1,36 @@
+```gitignore
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+
+# Node / React
+node_modules/
+dist/
+build/
+
+# Environnements
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Database / exports locaux
+*.db
+*.sqlite
+
+# Batch outputs
+batch/**/output/*
+!batch/**/output/.gitkeep
