@@ -1,6 +1,6 @@
 # AlmostRich
 
-AlmostRich est une application web de simulation bancaire développée dans un objectif d’apprentissage, de portfolio et de préparation éventuelle à un TFE.
+AlmostRich est une application web de simulation bancaire développée dans un objectif d’apprentissage  et de portfolio.
 
 Le projet vise à reproduire les principales fonctionnalités d’un environnement bancaire fictif : gestion de comptes, consultation des soldes, virements internes, historique des mouvements, authentification, rôles utilisateur/admin et contrôles métier liés aux transactions.
 
