@@ -19,6 +19,7 @@ import static org.mockito.Mockito.never;
 import be.maximilien.almostrich.user.entity.RoleAssignment;
 import be.maximilien.almostrich.exception.EmailAlreadyUsedException;
 import be.maximilien.almostrich.exception.RoleNotFoundException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 
 
@@ -27,6 +28,7 @@ public class UserServiceTest {
     private UserRepository userRepository;
     private RoleRepository roleRepository;
     private RoleAssignmentRepository roleAssignmentRepository;
+    private PasswordEncoder passwordEncoder;
 
     private UserService userService;
 
@@ -35,8 +37,9 @@ public class UserServiceTest {
         userRepository = Mockito.mock(UserRepository.class);
         roleRepository = Mockito.mock(RoleRepository.class);
         roleAssignmentRepository = Mockito.mock(RoleAssignmentRepository.class);
+        passwordEncoder = Mockito.mock(PasswordEncoder.class);
 
-        userService = new UserService(userRepository,roleRepository,roleAssignmentRepository);
+        userService = new UserService(userRepository,roleRepository,roleAssignmentRepository, passwordEncoder);
     }
 
     @Test
@@ -45,11 +48,13 @@ public class UserServiceTest {
 
         when(userRepository.existsByEmail("customer@example.com")).thenReturn(false);
 
+        when(passwordEncoder.encode("Password123")).thenReturn("hashed-password");
+
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         when(roleRepository.findByCode("CUSTOMER")).thenReturn(Optional.of(customerRole));
 
-        userService.createCustomer("  Customer@Example.COM  ","hashed-password");
+        userService.createCustomer("  Customer@Example.COM  ","Password123");
 
         ArgumentCaptor<User> userCaptor = ArgumentCaptor.forClass(User.class);
 
@@ -59,7 +64,11 @@ public class UserServiceTest {
 
         assertThat(savedUser.getEmail()).isEqualTo("customer@example.com");
 
+        assertThat(savedUser.getPasswordHash()).isEqualTo("hashed-password");
+
         verify(userRepository).existsByEmail("customer@example.com");
+
+        verify(passwordEncoder).encode("Password123");
     }
 
     @Test
@@ -68,14 +77,18 @@ public class UserServiceTest {
 
         EmailAlreadyUsedException exception = assertThrows(
                 EmailAlreadyUsedException.class,
-                () -> userService.createCustomer("Existing@Example.com","hashed-password")
+                () -> userService.createCustomer("Existing@Example.com","Password123")
         );
 
         assertThat(exception.getMessage()).isEqualTo("Cette adresse e-mail est déjà utilisée.");
 
         verify(userRepository).existsByEmail("existing@example.com");
 
+        verify(passwordEncoder, never()).encode(any(String.class));
+
         verify(userRepository, never()).save(any(User.class));
+
+        verify(roleAssignmentRepository, never()).save(any(RoleAssignment.class));
     }
 
     @Test
@@ -84,11 +97,13 @@ public class UserServiceTest {
 
         when(userRepository.existsByEmail("customer@example.com")).thenReturn(false);
 
+        when(passwordEncoder.encode("Password123")).thenReturn("hashed-password");
+
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         when(roleRepository.findByCode("CUSTOMER")).thenReturn(Optional.of(customerRole));
 
-        userService.createCustomer("customer@example.com","hashed-password");
+        userService.createCustomer("customer@example.com","Password123");
 
         ArgumentCaptor<RoleAssignment> assignmentCaptor = ArgumentCaptor.forClass(RoleAssignment.class);
 
@@ -98,6 +113,8 @@ public class UserServiceTest {
 
         assertThat(savedAssignment.getUser().getEmail()).isEqualTo("customer@example.com");
 
+        assertThat(savedAssignment.getUser().getPasswordHash()).isEqualTo("hashed-password");
+
         assertThat(savedAssignment.getRole().getCode()).isEqualTo("CUSTOMER");
     }
 
@@ -105,16 +122,20 @@ public class UserServiceTest {
     void shouldRejectCreationWhenCustomerRoleDoesNotExist() {
         when(userRepository.existsByEmail("customer@example.com")).thenReturn(false);
 
+        when(passwordEncoder.encode("Password123")).thenReturn("hashed-password");
+
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         when(roleRepository.findByCode("CUSTOMER")).thenReturn(Optional.empty());
 
         RoleNotFoundException exception = assertThrows(
                 RoleNotFoundException.class,
-                () -> userService.createCustomer("customer@example.com","hashed-password")
+                () -> userService.createCustomer("customer@example.com","Password123")
         );
 
         assertThat(exception.getMessage()).isEqualTo("Le rôle demandé est introuvable : CUSTOMER");
+
+        verify(passwordEncoder).encode("Password123");
 
         verify(roleAssignmentRepository, never()).save(any(RoleAssignment.class));
     }
