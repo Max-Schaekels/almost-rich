@@ -1,5 +1,6 @@
 package be.maximilien.almostrich.security;
 
+import be.maximilien.almostrich.security.user.AlmostRichUserDetailsService;
 import be.maximilien.almostrich.user.entity.Role;
 import be.maximilien.almostrich.user.entity.RoleAssignment;
 import be.maximilien.almostrich.user.entity.User;

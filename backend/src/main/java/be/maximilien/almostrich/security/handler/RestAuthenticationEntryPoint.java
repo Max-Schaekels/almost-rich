@@ -1,4 +1,4 @@
-package be.maximilien.almostrich.security;
+package be.maximilien.almostrich.security.handler;
 
 import be.maximilien.almostrich.exception.ApiErrorResponse;
 import tools.jackson.databind.ObjectMapper;

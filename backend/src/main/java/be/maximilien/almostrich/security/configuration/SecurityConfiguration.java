@@ -1,5 +1,7 @@
-package be.maximilien.almostrich.security;
+package be.maximilien.almostrich.security.configuration;
 
+import be.maximilien.almostrich.security.handler.RestAccessDeniedHandler;
+import be.maximilien.almostrich.security.handler.RestAuthenticationEntryPoint;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -7,8 +9,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import jakarta.servlet.DispatcherType;
 import org.springframework.http.HttpMethod;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+
 
 @Configuration
+@EnableConfigurationProperties(JwtProperties.class)
 public class SecurityConfiguration {
 
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
@@ -30,6 +35,12 @@ public class SecurityConfiguration {
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 )
                 .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(restAuthenticationEntryPoint)
+                        .accessDeniedHandler(restAccessDeniedHandler)
+                )
+                .oauth2ResourceServer(resourceServer -> resourceServer
+                        .jwt(jwt -> {
+                        })
                         .authenticationEntryPoint(restAuthenticationEntryPoint)
                         .accessDeniedHandler(restAccessDeniedHandler)
                 )

@@ -1,4 +1,4 @@
-package be.maximilien.almostrich.security;
+package be.maximilien.almostrich.security.user;
 
 import be.maximilien.almostrich.user.entity.User;
 import be.maximilien.almostrich.user.entity.UserStatus;

@@ -1,0 +1,56 @@
+package be.maximilien.almostrich.security.jwt;
+
+import be.maximilien.almostrich.security.user.AlmostRichUserDetails;
+import be.maximilien.almostrich.security.configuration.JwtProperties;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.List;
+
+@Service
+public class JwtService {
+
+    private final JwtEncoder jwtEncoder;
+    private final JwtProperties jwtProperties;
+
+    public JwtService(
+            JwtEncoder jwtEncoder,
+            JwtProperties jwtProperties
+    ) {
+        this.jwtEncoder = jwtEncoder;
+        this.jwtProperties = jwtProperties;
+    }
+
+    public String generateAccessToken(AlmostRichUserDetails userDetails) {
+        Instant issuedAt = Instant.now();
+        Instant expiresAt = issuedAt.plus(jwtProperties.accessTokenDuration());
+
+        List<String> roles = userDetails.getAuthorities()
+                .stream()
+                .map(authority -> authority.getAuthority())
+                .toList();
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer(jwtProperties.issuer())
+                .subject(userDetails.getId().toString())
+                .audience(List.of(jwtProperties.audience()))
+                .issuedAt(issuedAt)
+                .expiresAt(expiresAt)
+                .claim("email", userDetails.getUsername())
+                .claim("roles", roles)
+                .build();
+
+        JwsHeader header = JwsHeader
+                .with(MacAlgorithm.HS256)
+                .build();
+
+        return jwtEncoder
+                .encode(JwtEncoderParameters.from(header, claims))
+                .getTokenValue();
+    }
+}
