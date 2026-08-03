@@ -3,7 +3,6 @@ package be.maximilien.almostrich.user.service;
 import be.maximilien.almostrich.user.repository.RoleAssignmentRepository;
 import be.maximilien.almostrich.user.repository.RoleRepository;
 import be.maximilien.almostrich.user.repository.UserRepository;
-import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,8 +10,8 @@ import java.util.Locale;
 import be.maximilien.almostrich.user.entity.User;
 import be.maximilien.almostrich.user.entity.Role;
 import be.maximilien.almostrich.user.entity.RoleAssignment;
-import be.maximilien.almostrich.exception.EmailAlreadyUsedException;
-import be.maximilien.almostrich.exception.RoleNotFoundException;
+import be.maximilien.almostrich.exception.user.EmailAlreadyUsedException;
+import be.maximilien.almostrich.exception.user.RoleNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 

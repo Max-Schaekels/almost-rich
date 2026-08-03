@@ -17,8 +17,8 @@ import static org.mockito.Mockito.when;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.never;
 import be.maximilien.almostrich.user.entity.RoleAssignment;
-import be.maximilien.almostrich.exception.EmailAlreadyUsedException;
-import be.maximilien.almostrich.exception.RoleNotFoundException;
+import be.maximilien.almostrich.exception.user.EmailAlreadyUsedException;
+import be.maximilien.almostrich.exception.user.RoleNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 

@@ -1,11 +1,15 @@
-package be.maximilien.almostrich.exception;
+package be.maximilien.almostrich.exception.handler;
 
+import be.maximilien.almostrich.exception.user.RoleNotFoundException;
+import be.maximilien.almostrich.exception.response.ApiErrorResponse;
+import be.maximilien.almostrich.exception.user.EmailAlreadyUsedException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import be.maximilien.almostrich.exception.security.InvalidAuthenticationException;
 
 import java.util.stream.Collectors;
 
@@ -71,5 +75,20 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(status)
                 .body(response);
+    }
+
+    @ExceptionHandler(InvalidAuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidAuthentication(InvalidAuthenticationException exception, HttpServletRequest request){
+        ApiErrorResponse errorResponse = new ApiErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                HttpStatus.UNAUTHORIZED.getReasonPhrase(),
+                exception.getMessage(),
+                request.getRequestURI(),
+                OffsetDateTime.now()
+        );
+
+        return  ResponseEntity
+                .status(HttpStatus.UNAUTHORIZED)
+                .body(errorResponse);
     }
 }

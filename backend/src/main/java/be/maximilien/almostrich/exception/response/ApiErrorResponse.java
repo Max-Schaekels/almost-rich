@@ -1,4 +1,4 @@
-package be.maximilien.almostrich.exception;
+package be.maximilien.almostrich.exception.response;
 
 import java.time.OffsetDateTime;
 

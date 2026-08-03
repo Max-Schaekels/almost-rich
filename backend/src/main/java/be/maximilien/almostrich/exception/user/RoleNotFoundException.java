@@ -1,4 +1,4 @@
-package be.maximilien.almostrich.exception;
+package be.maximilien.almostrich.exception.user;
 
 public class RoleNotFoundException extends RuntimeException {
 

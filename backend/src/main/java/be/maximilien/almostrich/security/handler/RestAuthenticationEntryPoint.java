@@ -1,6 +1,6 @@
 package be.maximilien.almostrich.security.handler;
 
-import be.maximilien.almostrich.exception.ApiErrorResponse;
+import be.maximilien.almostrich.exception.response.ApiErrorResponse;
 import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

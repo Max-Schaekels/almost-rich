@@ -8,8 +8,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import be.maximilien.almostrich.user.entity.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
-import be.maximilien.almostrich.exception.EmailAlreadyUsedException;
-import be.maximilien.almostrich.exception.RoleNotFoundException;
+import be.maximilien.almostrich.exception.user.EmailAlreadyUsedException;
+import be.maximilien.almostrich.exception.user.RoleNotFoundException;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
