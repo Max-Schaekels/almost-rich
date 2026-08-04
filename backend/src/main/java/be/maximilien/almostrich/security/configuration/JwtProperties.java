@@ -9,6 +9,7 @@ public record JwtProperties(
         String secret,
         String issuer,
         String audience,
-        Duration accessTokenDuration
+        Duration accessTokenDuration,
+        Duration refreshTokenDuration
 ) {
 }

@@ -46,7 +46,8 @@ class JwtServiceTest {
                 "unused-in-this-test",
                 "https://almostrich.local",
                 "almost-rich-web",
-                Duration.ofMinutes(10)
+                Duration.ofMinutes(10),
+                Duration.ofDays(7)
         );
 
         jwtService = new JwtService(jwtEncoder, jwtProperties);
