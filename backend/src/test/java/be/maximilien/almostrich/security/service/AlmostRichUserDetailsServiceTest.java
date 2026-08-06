@@ -1,4 +1,4 @@
-package be.maximilien.almostrich.security;
+package be.maximilien.almostrich.security.service;
 
 import be.maximilien.almostrich.security.user.AlmostRichUserDetailsService;
 import be.maximilien.almostrich.user.entity.Role;

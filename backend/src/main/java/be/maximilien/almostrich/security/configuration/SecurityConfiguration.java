@@ -22,7 +22,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 
 
 @Configuration
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, RefreshCookieProperties.class})
 public class SecurityConfiguration {
 
     private final RestAuthenticationEntryPoint restAuthenticationEntryPoint;
@@ -75,6 +75,8 @@ public class SecurityConfiguration {
                         ).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/refresh").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/health").hasRole("CUSTOMER")
                         .anyRequest().authenticated()
                 );

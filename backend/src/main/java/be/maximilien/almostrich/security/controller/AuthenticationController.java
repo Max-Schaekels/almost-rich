@@ -1,5 +1,6 @@
 package be.maximilien.almostrich.security.controller;
 
+import be.maximilien.almostrich.security.configuration.JwtProperties;
 import be.maximilien.almostrich.security.dto.LoginRequest;
 import be.maximilien.almostrich.security.dto.LoginResponse;
 import be.maximilien.almostrich.security.service.AuthenticationService;
@@ -9,6 +10,16 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import be.maximilien.almostrich.security.configuration.RefreshCookieProperties;
+import be.maximilien.almostrich.security.service.AuthenticationResult;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
+import org.springframework.http.ResponseEntity;
+import be.maximilien.almostrich.exception.security.InvalidRefreshTokenException;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+
+import java.time.Duration;
 
 
 @RestController
@@ -16,16 +27,99 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
+    private final RefreshCookieProperties refreshCookieProperties;
+    private final JwtProperties jwtProperties;
 
-    public AuthenticationController(AuthenticationService authenticationService) {
+    public AuthenticationController(AuthenticationService authenticationService, RefreshCookieProperties refreshCookieProperties, JwtProperties jwtProperties) {
         this.authenticationService = authenticationService;
+        this.refreshCookieProperties = refreshCookieProperties;
+        this.jwtProperties = jwtProperties;
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request)
     {
-        LoginResponse response = authenticationService.login(request);
+        AuthenticationResult result = authenticationService.login(request);
 
-        return ResponseEntity.ok(response);
+        ResponseCookie refreshCookie = createRefreshCookie(result.refreshToken());
+
+        return ResponseEntity
+                .ok()
+                .header( HttpHeaders.SET_COOKIE, refreshCookie.toString())
+                .body(result.loginResponse());
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<LoginResponse> refresh(HttpServletRequest request)
+    {
+        String rawRefreshToken = extractRefreshToken(request);
+
+        AuthenticationResult result = authenticationService.refresh(rawRefreshToken);
+
+        ResponseCookie refreshCookie = createRefreshCookie(result.refreshToken());
+
+        return ResponseEntity
+                .ok()
+                .header(HttpHeaders.SET_COOKIE,refreshCookie.toString())
+                .body(result.loginResponse());
+    }
+
+
+    private String extractRefreshToken( HttpServletRequest request)
+    {
+        Cookie[] cookies = request.getCookies();
+
+        if (cookies == null)
+        {
+            throw new InvalidRefreshTokenException();
+        }
+
+        for (Cookie cookie : cookies) {
+            if (refreshCookieProperties.name().equals(cookie.getName()))
+            {
+                return cookie.getValue();
+            }
+        }
+
+        throw new InvalidRefreshTokenException();
+    }
+
+    private ResponseCookie createRefreshCookie( String rawRefreshToken)
+    {
+        return ResponseCookie
+                .from(refreshCookieProperties.name(),rawRefreshToken)
+                .httpOnly(true)
+                .secure(refreshCookieProperties.secure())
+                .sameSite(refreshCookieProperties.sameSite())
+                .path(refreshCookieProperties.path())
+                .maxAge(jwtProperties.refreshTokenDuration())
+                .build();
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletRequest request)
+    {
+        String rawRefreshToken = extractRefreshToken(request);
+
+        authenticationService.logout(rawRefreshToken);
+
+        ResponseCookie deletedRefreshCookie = createDeletedRefreshCookie();
+
+        return ResponseEntity
+                .noContent()
+                .header(HttpHeaders.SET_COOKIE,deletedRefreshCookie.toString())
+                .build();
+    }
+
+    private ResponseCookie createDeletedRefreshCookie()
+    {
+        return ResponseCookie
+                .from(refreshCookieProperties.name(),"")
+                .httpOnly(true)
+                .secure(refreshCookieProperties.secure())
+                .sameSite(refreshCookieProperties.sameSite())
+                .path(refreshCookieProperties.path())
+                .maxAge(Duration.ZERO)
+                .build();
     }
 }

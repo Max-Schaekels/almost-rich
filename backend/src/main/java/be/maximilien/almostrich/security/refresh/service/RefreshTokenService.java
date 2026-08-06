@@ -37,7 +37,7 @@ public class RefreshTokenService {
     }
 
     @Transactional
-    public String rotate(String rawToken) {
+    public RefreshTokenRotation rotate(String rawToken) {
         RefreshToken currentToken = validate(rawToken);
 
         RefreshTokenCreation replacement = createToken(currentToken.getUser());
@@ -45,7 +45,17 @@ public class RefreshTokenService {
         currentToken.replaceWith(replacement.refreshToken());
         refreshTokenRepository.save(currentToken);
 
-        return replacement.rawToken();
+        return new RefreshTokenRotation(replacement.rawToken(), currentToken.getUser());
+    }
+
+    @Transactional
+    public void revoke(String rawToken) {
+        String tokenHash = refreshTokenHasher.hash(rawToken);
+
+        refreshTokenRepository
+                .findByTokenHash(tokenHash)
+                .filter(RefreshToken::isActive)
+                .ifPresent(RefreshToken::revoke);
     }
 
     private RefreshTokenCreation createToken(User user) {
