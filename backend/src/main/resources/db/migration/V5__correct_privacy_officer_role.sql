@@ -1,0 +1,3 @@
+UPDATE roles
+SET code = 'PRIVACY_OFFICER'
+WHERE code = 'PRIVACY_OFFICIER';

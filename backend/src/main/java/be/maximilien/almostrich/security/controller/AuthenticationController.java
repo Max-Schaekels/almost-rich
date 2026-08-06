@@ -6,10 +6,7 @@ import be.maximilien.almostrich.security.dto.LoginResponse;
 import be.maximilien.almostrich.security.service.AuthenticationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import be.maximilien.almostrich.security.configuration.RefreshCookieProperties;
 import be.maximilien.almostrich.security.service.AuthenticationResult;
 import org.springframework.http.HttpHeaders;
@@ -18,7 +15,9 @@ import org.springframework.http.ResponseEntity;
 import be.maximilien.almostrich.exception.security.InvalidRefreshTokenException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
-
+import be.maximilien.almostrich.security.dto.CurrentUserResponse;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import java.time.Duration;
 
 
@@ -121,5 +120,13 @@ public class AuthenticationController {
                 .path(refreshCookieProperties.path())
                 .maxAge(Duration.ZERO)
                 .build();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> me(@AuthenticationPrincipal Jwt jwt)
+    {
+        CurrentUserResponse response = new CurrentUserResponse(Long.valueOf(jwt.getSubject()),jwt.getClaimAsString("email"),jwt.getClaimAsStringList("roles"));
+
+        return ResponseEntity.ok(response);
     }
 }

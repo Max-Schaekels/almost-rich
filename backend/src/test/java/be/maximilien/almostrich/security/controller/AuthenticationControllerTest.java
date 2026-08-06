@@ -16,6 +16,12 @@ import org.springframework.http.ResponseEntity;
 import jakarta.servlet.http.Cookie;
 import org.springframework.mock.web.MockHttpServletRequest;
 import be.maximilien.almostrich.exception.security.InvalidRefreshTokenException;
+import be.maximilien.almostrich.security.dto.CurrentUserResponse;
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 
 import java.time.Duration;
 
@@ -132,5 +138,26 @@ class AuthenticationControllerTest {
                 .contains("SameSite=Strict");
 
         verify(authenticationService).logout("current-refresh-token");
+    }
+
+    @Test
+    void shouldReturnCurrentUserFromJwt()
+    {
+        Jwt jwt = new Jwt("access-token",Instant.now(),Instant.now().plusSeconds(600),
+                Map.of("alg", "HS256"),
+                Map.of("sub", "21","email", "client.test@gmail.com","roles", List.of("CUSTOMER") )
+        );
+
+        ResponseEntity<CurrentUserResponse> response = authenticationController.me(jwt);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(200);
+
+        assertThat(response.getBody()).isNotNull();
+
+        assertThat(response.getBody().id()).isEqualTo(21L);
+
+        assertThat(response.getBody().email()).isEqualTo("client.test@gmail.com");
+
+        assertThat(response.getBody().roles()).containsExactly("CUSTOMER");
     }
 }
