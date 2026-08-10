@@ -4,6 +4,7 @@ import be.maximilien.almostrich.security.configuration.JwtProperties;
 import be.maximilien.almostrich.security.dto.LoginRequest;
 import be.maximilien.almostrich.security.dto.LoginResponse;
 import be.maximilien.almostrich.security.service.AuthenticationService;
+import be.maximilien.almostrich.user.service.EmailVerificationService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +20,8 @@ import be.maximilien.almostrich.security.dto.CurrentUserResponse;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import java.time.Duration;
+import be.maximilien.almostrich.security.dto.VerifyEmailRequest;
+
 
 
 @RestController
@@ -28,11 +31,18 @@ public class AuthenticationController {
     private final AuthenticationService authenticationService;
     private final RefreshCookieProperties refreshCookieProperties;
     private final JwtProperties jwtProperties;
+    private final EmailVerificationService emailVerificationService;
 
-    public AuthenticationController(AuthenticationService authenticationService, RefreshCookieProperties refreshCookieProperties, JwtProperties jwtProperties) {
+    public AuthenticationController(
+            AuthenticationService authenticationService,
+            RefreshCookieProperties refreshCookieProperties,
+            JwtProperties jwtProperties,
+            EmailVerificationService emailVerificationService
+    ) {
         this.authenticationService = authenticationService;
         this.refreshCookieProperties = refreshCookieProperties;
         this.jwtProperties = jwtProperties;
+        this.emailVerificationService = emailVerificationService;
     }
 
     @PostMapping("/login")
@@ -128,5 +138,13 @@ public class AuthenticationController {
         CurrentUserResponse response = new CurrentUserResponse(Long.valueOf(jwt.getSubject()),jwt.getClaimAsString("email"),jwt.getClaimAsStringList("roles"));
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/verify-email")
+    public ResponseEntity<Void> verifyEmail(@Valid @RequestBody VerifyEmailRequest request)
+    {
+        emailVerificationService.verify(request.token());
+
+        return ResponseEntity.noContent().build();
     }
 }

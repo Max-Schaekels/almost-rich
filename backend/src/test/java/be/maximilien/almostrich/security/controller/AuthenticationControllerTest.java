@@ -18,6 +18,8 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import be.maximilien.almostrich.exception.security.InvalidRefreshTokenException;
 import be.maximilien.almostrich.security.dto.CurrentUserResponse;
 import org.springframework.security.oauth2.jwt.Jwt;
+import be.maximilien.almostrich.user.service.EmailVerificationService;
+import be.maximilien.almostrich.security.dto.VerifyEmailRequest;
 
 import java.time.Instant;
 import java.util.List;
@@ -31,11 +33,15 @@ import static org.mockito.Mockito.when;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+
 @ExtendWith(MockitoExtension.class)
 class AuthenticationControllerTest {
 
     @Mock
     private AuthenticationService authenticationService;
+
+    @Mock
+    private EmailVerificationService emailVerificationService;
 
     private AuthenticationController authenticationController;
 
@@ -46,7 +52,7 @@ class AuthenticationControllerTest {
 
         JwtProperties jwtProperties = new JwtProperties("test-secret","https://almostrich.local","almost-rich-web", Duration.ofMinutes(10),Duration.ofDays(7));
 
-        authenticationController = new AuthenticationController( authenticationService, refreshCookieProperties,jwtProperties);
+        authenticationController = new AuthenticationController( authenticationService, refreshCookieProperties,jwtProperties, emailVerificationService);
     }
 
     @Test
@@ -159,5 +165,17 @@ class AuthenticationControllerTest {
         assertThat(response.getBody().email()).isEqualTo("client.test@gmail.com");
 
         assertThat(response.getBody().roles()).containsExactly("CUSTOMER");
+    }
+
+    @Test
+    void shouldVerifyEmail() {
+        VerifyEmailRequest request = new VerifyEmailRequest("raw-verification-token");
+
+        ResponseEntity<Void> response = authenticationController.verifyEmail(request);
+
+        assertThat(response.getStatusCode().value()).isEqualTo(204);
+        assertThat(response.getBody()).isNull();
+
+        verify(emailVerificationService).verify("raw-verification-token");
     }
 }

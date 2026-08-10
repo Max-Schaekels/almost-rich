@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import be.maximilien.almostrich.exception.security.InvalidAuthenticationException;
+import be.maximilien.almostrich.exception.user.InvalidEmailVerificationTokenException;
 
 import java.util.stream.Collectors;
 
@@ -78,7 +79,8 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(InvalidAuthenticationException.class)
-    public ResponseEntity<ApiErrorResponse> handleInvalidAuthentication(InvalidAuthenticationException exception, HttpServletRequest request){
+    public ResponseEntity<ApiErrorResponse> handleInvalidAuthentication(InvalidAuthenticationException exception, HttpServletRequest request)
+    {
         ApiErrorResponse errorResponse = new ApiErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 HttpStatus.UNAUTHORIZED.getReasonPhrase(),
@@ -90,5 +92,21 @@ public class GlobalExceptionHandler {
         return  ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
                 .body(errorResponse);
+    }
+
+    @ExceptionHandler(InvalidEmailVerificationTokenException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidEmailVerificationToken(InvalidEmailVerificationTokenException exception, HttpServletRequest request)
+    {
+        ApiErrorResponse response = new ApiErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                HttpStatus.BAD_REQUEST.getReasonPhrase(),
+                exception.getMessage(),
+                request.getRequestURI(),
+                OffsetDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(response);
     }
 }
