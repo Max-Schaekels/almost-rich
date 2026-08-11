@@ -9,6 +9,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase.Replace;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -24,7 +25,8 @@ class EmailVerificationTokenRepositoryTest {
     private UserRepository userRepository;
 
     @Test
-    void shouldFindEmailVerificationTokenByHash() {
+    void shouldFindEmailVerificationTokenByHash()
+    {
         User user = new User("verification@example.com","hashed-password");
         user = userRepository.save(user);
 
@@ -39,9 +41,56 @@ class EmailVerificationTokenRepositoryTest {
     }
 
     @Test
-    void shouldReturnEmptyWhenTokenHashDoesNotExist() {
+    void shouldReturnEmptyWhenTokenHashDoesNotExist()
+    {
         Optional<EmailVerificationToken> result = emailVerificationTokenRepository.findByTokenHash("b".repeat(64));
 
         assertThat(result).isEmpty();
     }
+
+    @Test
+    void shouldFindLatestEmailVerificationTokenByUserId()
+    {
+        User user = new User("latest-token@example.com", "hashed-password");
+        user = userRepository.save(user);
+
+        EmailVerificationToken olderToken = new EmailVerificationToken(user,"c".repeat(64),OffsetDateTime.now().plusHours(24));
+        emailVerificationTokenRepository.save(olderToken);
+
+        EmailVerificationToken latestToken = new EmailVerificationToken(user,"d".repeat(64),OffsetDateTime.now().plusHours(24));
+        emailVerificationTokenRepository.save(latestToken);
+
+        Optional<EmailVerificationToken> result = emailVerificationTokenRepository.findFirstByUserIdOrderByCreatedAtDescIdDesc(user.getId());
+
+        assertThat(result).isPresent();
+        assertThat(result.get().getTokenHash()).isEqualTo("d".repeat(64));
+    }
+
+    @Test
+    void shouldFindOnlyActiveEmailVerificationTokensByUserId()
+    {
+        User user = new User("active-tokens@example.com", "hashed-password");
+        user = userRepository.save(user);
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        EmailVerificationToken activeToken = new EmailVerificationToken(user,"e".repeat(64),now.plusHours(24));
+
+        EmailVerificationToken expiredToken = new EmailVerificationToken(user,"f".repeat(64),now.minusHours(1));
+
+        EmailVerificationToken revokedToken = new EmailVerificationToken(user,"a".repeat(64),now.plusHours(24));
+        revokedToken.revoke();
+
+        EmailVerificationToken usedToken = new EmailVerificationToken(user,"b".repeat(64),now.plusHours(24));
+        usedToken.markAsUsed();
+
+        emailVerificationTokenRepository.saveAll(List.of(activeToken, expiredToken, revokedToken, usedToken));
+
+        List<EmailVerificationToken> result = emailVerificationTokenRepository.findActiveTokensByUserId(user.getId(),now);
+
+        assertThat(result)
+                .extracting(EmailVerificationToken::getTokenHash)
+                .containsExactly("e".repeat(64));
+    }
+
 }

@@ -48,6 +48,8 @@ class EmailVerificationServiceTest {
 
         String result = emailVerificationService.create(user);
 
+        assertThat(user.getEmailVerificationTokenCount()).isEqualTo(1);
+
         ArgumentCaptor<EmailVerificationToken> tokenCaptor = ArgumentCaptor.forClass(EmailVerificationToken.class);
 
         verify(emailVerificationTokenRepository).save(tokenCaptor.capture());

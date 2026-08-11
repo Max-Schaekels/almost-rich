@@ -32,6 +32,8 @@ public class EmailVerificationService {
 
         EmailVerificationToken verificationToken = new EmailVerificationToken(user, tokenHash, expiresAt);
 
+        user.incrementEmailVerificationTokenCount();
+
         emailVerificationTokenRepository.save(verificationToken);
 
         return rawToken;

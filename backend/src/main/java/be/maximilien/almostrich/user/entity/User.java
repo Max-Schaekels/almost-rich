@@ -36,12 +36,16 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt;
 
+    @Column(name = "email_verification_token_count", nullable = false)
+    private int emailVerificationTokenCount;
+
     protected User() {}
 
     public User(String email, String passwordHash) {
         this.email = email;
         this.passwordHash = passwordHash;
         this.status = UserStatus.PENDING;
+        this.emailVerificationTokenCount = 0;
     }
 
     @PrePersist
@@ -80,6 +84,10 @@ public class User {
         return updatedAt;
     }
 
+    public int getEmailVerificationTokenCount() {
+        return emailVerificationTokenCount;
+    }
+
     public void activate() {
         this.status = UserStatus.ACTIVE;
     }
@@ -94,6 +102,10 @@ public class User {
 
     public void close() {
         this.status = UserStatus.CLOSED;
+    }
+
+    public void incrementEmailVerificationTokenCount() {
+        this.emailVerificationTokenCount++;
     }
 
 
